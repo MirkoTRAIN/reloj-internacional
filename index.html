@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#ED6845"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<title>Cambio de Hora · Trainingym</title>
+<link rel="icon" href="https://trainingym.com/hubfs/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+  /* Paleta Trainingym */
+  :root {
+    --bg: #F2F3F7;          /* gris corporativo */
+    --panel: #FFFFFF;
+    --panel-2: #F7F8FB;
+    --border: #E2E5EC;
+    --text: #1D1D1B;         /* negro grafito */
+    --muted: #6B7280;
+    --accent: #ED6845;       /* naranja Trainingym */
+    --accent-2: #293138;     /* azul petróleo */
+    --good: #16A34A;
+    --warn: #D97706;
+    --danger: #DC2626;
+    --highlight: #ED6845;
+    --priority: #293138;     /* equipo: azul petróleo */
+    --on-accent: #FFFFFF;
+    --on-priority: #FFFFFF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(237, 104, 69, 0.15); }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Host Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { min-height: 100vh; padding: 24px; padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  button, .tp-quick-btn, .show-more-btn, .combobox .toggle-btn, .combobox-item { touch-action: manipulation; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 28px; }
+  .brand-logo { height: 42px; width: auto; }
+  .brand-divider { width: 1px; align-self: stretch; background: var(--border); }
+  header h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.02em; font-weight: 700; color: var(--accent-2); }
+  header h1 .accent { color: var(--accent); }
+  header .sub { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+
+  .section { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 20px; box-shadow: 0 2px 12px rgba(29, 29, 27, 0.05); }
+  .section h2 { margin: 0 0 16px 0; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; color: var(--accent-2); font-weight: 700; }
+  .section h2 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+  .clock-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .clock-toolbar input[type="search"] {
+    flex: 1; min-width: 200px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; font-size: 0.95rem; font-family: inherit;
+  }
+  .clock-toolbar input[type="search"]:focus { outline: 2px solid var(--accent); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; position: relative; transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+  .card.self { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset, 0 4px 14px rgba(237, 104, 69, 0.12); }
+  .card.priority { border-color: var(--priority); }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px rgba(29, 29, 27, 0.08); }
+  .card .flag { font-size: 1.6rem; }
+  .card .name { font-weight: 700; margin-top: 4px; color: var(--accent-2); }
+  .card .place { color: var(--muted); font-size: 0.8rem; }
+  .card .time { font-size: 1.55rem; font-weight: 800; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--text); }
+  .card .date { color: var(--muted); font-size: 0.85rem; }
+  .card .offset { display: inline-block; margin-top: 6px; font-size: 0.72rem; color: var(--accent-2); background: rgba(237, 104, 69, 0.10); padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+  .card .badge { position: absolute; top: 10px; right: 12px; font-size: 0.65rem; padding: 3px 10px; border-radius: 999px; font-weight: 700; letter-spacing: 0.02em; }
+  .card .badge.self-badge { background: var(--accent); color: var(--on-accent); }
+  .card .badge.priority-badge { background: var(--priority); color: var(--on-priority); }
+  .card.highlight { box-shadow: 0 0 0 2px var(--highlight) inset; border-color: var(--highlight); }
+  .card.hidden { display: none; }
+
+  .converter { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .converter { grid-template-columns: 1fr; } }
+
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  input[type="date"], input[type="time"], select.tp-select {
+    width: 100%;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select.tp-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(237, 104, 69, 0.15); }
+
+  /* Selector de hora (hora + minutos en 15) */
+  .time-picker { display: flex; align-items: center; gap: 8px; }
+  .time-picker select.tp-select {
+    flex: 1;
+    text-align: center;
+    text-align-last: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 10px 8px;
+  }
+  .time-picker .time-sep { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+  .tp-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .tp-quick-btn {
+    background: var(--panel-2);
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .tp-quick-btn:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  button {
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 0;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { transform: translateY(1px); }
+  button.secondary { background: var(--panel); color: var(--accent-2); border: 1px solid var(--border); }
+
+  .combobox { position: relative; }
+  .combobox-input-wrap { display: flex; align-items: stretch; }
+  .combobox input[type="text"] {
+    flex: 1;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px 0 0 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    width: 100%;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .combobox input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(237, 104, 69, 0.15); }
+  .combobox .toggle-btn {
+    background: var(--panel);
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    padding: 0 14px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+  .combobox .toggle-btn:hover { background: var(--panel-2); color: var(--accent); }
+  .combobox-list {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0; right: 0;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-height: 320px;
+    overflow-y: auto;
+    z-index: 50;
+    box-shadow: 0 12px 32px rgba(29, 29, 27, 0.12);
+    display: none;
+  }
+  .combobox-list.open { display: block; }
+  .combobox-group {
+    padding: 8px 14px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 700;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  .combobox-group.favs { color: var(--accent); background: rgba(237, 104, 69, 0.06); }
+  .combobox-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .combobox-item:last-child { border-bottom: 0; }
+  .combobox-item:hover, .combobox-item.active {
+    background: rgba(237, 104, 69, 0.08);
+  }
+  .combobox-item .it-flag { font-size: 1.2rem; }
+  .combobox-item .it-name { font-weight: 600; color: var(--accent-2); }
+  .combobox-item .it-place { color: var(--muted); font-size: 0.82rem; margin-left: auto; }
+  .combobox-item .it-star { color: var(--accent); font-size: 0.85rem; }
+  .combobox-empty { padding: 14px; color: var(--muted); font-size: 0.9rem; text-align: center; }
+
+  .result-box {
+    background: linear-gradient(135deg, rgba(237, 104, 69, 0.10), rgba(41, 49, 56, 0.06));
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 8px;
+  }
+  .result-box .label { color: var(--accent-2); font-size: 0.88rem; margin-bottom: 6px; font-weight: 600; }
+  .result-box .big { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-2); letter-spacing: -0.01em; }
+  .result-box .small { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+  .result-box .delta { display: inline-block; margin-top: 10px; padding: 5px 12px; background: var(--accent); color: var(--on-accent); border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+
+  .others-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; margin-top: 14px; }
+  .others-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; transition: border-color 0.15s; }
+  .others-item:hover { border-color: var(--accent); }
+  .others-item .nm { font-size: 0.8rem; color: var(--muted); }
+  .others-item .tm { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-2); }
+  .others-item .dt { font-size: 0.75rem; color: var(--muted); }
+  .show-more-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    background: var(--panel);
+    color: var(--accent-2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .show-more-btn:hover { background: rgba(237, 104, 69, 0.06); border-color: var(--accent); border-style: solid; color: var(--accent); }
+  .hidden-block { display: none; }
+  .hidden-block.open { display: grid; }
+
+  footer {
+    color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 30px;
+    padding: 16px; border-top: 1px solid var(--border);
+  }
+  footer strong { color: var(--accent-2); }
+  .hint { color: var(--muted); font-size: 0.85rem; margin-top: 10px; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--accent-2); cursor: pointer; font-weight: 500; }
+  .toggle input { accent-color: var(--accent); }
+
+  .clock-toolbar input[type="search"] {
+    background: var(--panel);
+  }
+  .clock-toolbar input[type="search"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(237, 104, 69, 0.15); }
+
+  /* =============================================
+     MOBILE — adaptación para navegación móvil
+     ============================================= */
+  @media (max-width: 720px) {
+    .converter { grid-template-columns: 1fr; gap: 20px; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 14px; padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+
+    /* Header compacto */
+    header { gap: 12px; margin-bottom: 18px; }
+    .brand-logo { height: 30px; }
+    .brand-divider { display: none; }
+    header h1 { font-size: 1.2rem; line-height: 1.25; }
+    header h1 .accent { display: block; font-size: 0.85rem; margin-top: 2px; }
+    header .sub { font-size: 0.82rem; }
+
+    /* Secciones más compactas */
+    .section { padding: 16px; margin-bottom: 14px; border-radius: 14px; }
+    .section h2 { font-size: 1rem; margin-bottom: 12px; }
+
+    /* Fecha y hora apiladas */
+    .row { grid-template-columns: 1fr; gap: 14px; }
+
+    /* Inputs grandes (touch-friendly, evita zoom iOS con 16px) */
+    input[type="date"], input[type="time"], select.tp-select,
+    .combobox input[type="text"] {
+      font-size: 16px;
+      padding: 13px 14px;
+      border-radius: 12px;
+    }
+
+    /* Time picker: hora y minutos grandes */
+    .time-picker { gap: 10px; }
+    .time-picker select.tp-select { font-size: 1.2rem; padding: 14px 8px; }
+    .time-picker .time-sep { font-size: 1.6rem; }
+
+    /* Ocultar atajos rápidos en móvil — solo selector */
+    .tp-quick { display: none; }
+
+    /* Combobox */
+    .combobox .toggle-btn { padding: 0 18px; font-size: 1rem; min-width: 50px; }
+    .combobox-list { max-height: 60vh; border-radius: 12px; }
+    .combobox-item { padding: 13px 14px; font-size: 1rem; }
+    .combobox-item .it-flag { font-size: 1.35rem; }
+    .combobox-item .it-place { font-size: 0.78rem; }
+
+    /* Resultado más prominente y compacto */
+    .result-box { padding: 16px; border-radius: 14px; }
+    .result-box .big { font-size: 2.1rem; }
+    .result-box .small { font-size: 0.88rem; }
+    .result-box .delta { font-size: 0.8rem; padding: 5px 11px; }
+
+    /* Reloj mundial: 2 columnas en móvil */
+    .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .card { padding: 11px; border-radius: 12px; }
+    .card .flag { font-size: 1.4rem; }
+    .card .name { font-size: 0.92rem; }
+    .card .place { font-size: 0.72rem; }
+    .card .time { font-size: 1.35rem; margin-top: 6px; }
+    .card .date { font-size: 0.78rem; }
+    .card .offset { font-size: 0.66rem; padding: 2px 8px; }
+    .card .badge { font-size: 0.6rem; padding: 2px 7px; top: 8px; right: 8px; }
+
+    /* Lista "otros": 2 columnas */
+    .others-list { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 7px; margin-top: 12px; }
+    .others-item { padding: 9px; }
+    .others-item .nm { font-size: 0.72rem; }
+    .others-item .tm { font-size: 1.05rem; }
+    .others-item .dt { font-size: 0.7rem; }
+
+    /* Botones grandes y cómodos */
+    button { padding: 13px 18px; font-size: 1rem; min-height: 46px; width: 100%; }
+    .show-more-btn { padding: 13px 14px; min-height: 46px; }
+
+    /* Toolbar reloj mundial */
+    .clock-toolbar input[type="search"] { font-size: 16px; padding: 12px 14px; }
+
+    /* Hint */
+    .hint { font-size: 0.78rem; }
+
+    /* Footer */
+    footer { font-size: 0.72rem; padding: 14px 0; }
+  }
+
+  /* Móviles muy pequeños (<380px) */
+  @media (max-width: 380px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .others-list { grid-template-columns: 1fr 1fr; }
+    .card .time { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="https://trainingym.com/hubfs/logo-new-2025-trainingym.svg" alt="Trainingym" class="brand-logo" />
+    <div class="brand-divider"></div>
+    <div>
+      <h1>Cambio de hora <span class="accent">— Reuniones internacionales</span></h1>
+      <div class="sub">Tú estás en <strong id="selfPlaceLabel">—</strong>. La web ajusta automáticamente el horario de verano/invierno.</div>
+    </div>
+  </header>
+
+  <!-- CONVERSOR -->
+  <section class="section">
+    <h2><span class="dot" style="background: var(--accent-2)"></span> Conversor de hora para reuniones</h2>
+    <div class="converter">
+
+      <div>
+        <label for="personSearch">País de la persona que propone la reunión</label>
+        <div class="combobox" id="personCombo">
+          <div class="combobox-input-wrap">
+            <input type="text" id="personSearch" placeholder="Escribe un país: México, Colombia, Argentina…" autocomplete="off" spellcheck="false" />
+            <button class="toggle-btn" id="personToggle" type="button" aria-label="Abrir lista">▼</button>
+          </div>
+          <div class="combobox-list" id="personList"></div>
+        </div>
+
+        <div class="row" style="margin-top: 12px;">
+          <div>
+            <label for="date">Fecha (en su país)</label>
+            <input type="date" id="date" />
+          </div>
+          <div>
+            <label for="hourSelect">Hora (en su país)</label>
+            <div class="time-picker">
+              <select id="hourSelect" class="tp-select" aria-label="Hora"></select>
+              <span class="time-sep">:</span>
+              <select id="minuteSelect" class="tp-select" aria-label="Minutos"></select>
+            </div>
+            <div class="tp-quick">
+              <button type="button" class="tp-quick-btn" data-time="09:00">09:00</button>
+              <button type="button" class="tp-quick-btn" data-time="10:00">10:00</button>
+              <button type="button" class="tp-quick-btn" data-time="11:00">11:00</button>
+              <button type="button" class="tp-quick-btn" data-time="12:00">12:00</button>
+              <button type="button" class="tp-quick-btn" data-time="14:00">14:00</button>
+              <button type="button" class="tp-quick-btn" data-time="15:00">15:00</button>
+              <button type="button" class="tp-quick-btn" data-time="16:00">16:00</button>
+              <button type="button" class="tp-quick-btn" data-time="17:00">17:00</button>
+              <button type="button" class="tp-quick-btn" data-time="18:00">18:00</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="toggle" style="margin-top: 14px;">
+          <input type="checkbox" id="showAll" checked />
+          Mostrar también la hora para el resto del equipo
+        </label>
+      </div>
+
+      <div>
+        <div class="result-box">
+          <div class="label"><span id="selfFlagInline">🇪🇸</span> Para ti en <span id="selfPlaceInline">—</span> será:</div>
+          <div id="spainTime" class="big">—</div>
+          <div id="spainDate" class="small">—</div>
+          <div id="spainDelta" class="delta" style="display:none;"></div>
+        </div>
+        <div id="othersFeatured" class="others-list"></div>
+        <button type="button" id="showMoreOthersBtn" class="show-more-btn" style="display:none;">Mostrar más países ▼</button>
+        <div id="othersRest" class="others-list hidden-block"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- RELOJ MUNDIAL EN VIVO -->
+  <section class="section">
+    <h2><span class="dot"></span> Reloj mundial en vivo</h2>
+    <div class="clock-toolbar">
+      <input type="search" id="clockFilter" placeholder="🔎 Filtrar países…" />
+    </div>
+    <div id="clocks" class="grid"></div>
+    <button type="button" id="showMoreClocksBtn" class="show-more-btn">Ver más relojes del mundo ▼</button>
+    <div id="clocksRest" class="grid hidden-block" style="margin-top: 10px;"></div>
+    <div class="hint">El reloj se actualiza cada segundo. Los países están ordenados por diferencia horaria respecto a tu zona. Los marcados en naranja son países donde Trainingym tiene compañeros.</div>
+  </section>
+
+  <footer>
+    <strong>Trainingym</strong> · Herramienta interna · Cambios de horario gestionados automáticamente por tu navegador (zonas IANA) · Zona local autodetectada
+  </footer>
+
+</div>
+
+<script>
+// =========================================================
+// CONFIGURACIÓN DE PERSONAS / PAÍSES
+// flags:
+//   - worldClock: aparece en el reloj mundial superior
+//   - priority: 1 → países prioritarios (compañeros Trainingym): MX, CO, AR
+//   - isSpain: la entrada original de España (compatibilidad)
+// =========================================================
+
+const PEOPLE = [
+  // Europa
+  { id: "es",      group: "Europa",         name: "España",                place: "Madrid",            tz: "Europe/Madrid",                  flag: "🇪🇸", worldClock: true, isSpain: true },
+  { id: "es_can",  group: "Europa",         name: "España (Canarias)",     place: "Las Palmas",        tz: "Atlantic/Canary",                flag: "🇮🇨", worldClock: true },
+  { id: "pt",      group: "Europa",         name: "Portugal",              place: "Lisboa",            tz: "Europe/Lisbon",                  flag: "🇵🇹", worldClock: true },
+  { id: "uk",      group: "Europa",         name: "Reino Unido",           place: "Londres",           tz: "Europe/London",                  flag: "🇬🇧", worldClock: true },
+  { id: "ie",      group: "Europa",         name: "Irlanda",               place: "Dublín",            tz: "Europe/Dublin",                  flag: "🇮🇪" },
+  { id: "fr",      group: "Europa",         name: "Francia",               place: "París",             tz: "Europe/Paris",                   flag: "🇫🇷" },
+  { id: "de",      group: "Europa",         name: "Alemania",              place: "Berlín",            tz: "Europe/Berlin",                  flag: "🇩🇪" },
+  { id: "it",      group: "Europa",         name: "Italia",                place: "Roma",              tz: "Europe/Rome",                    flag: "🇮🇹" },
+  { id: "nl",      group: "Europa",         name: "Países Bajos",          place: "Ámsterdam",         tz: "Europe/Amsterdam",               flag: "🇳🇱" },
+  { id: "be",      group: "Europa",         name: "Bélgica",               place: "Bruselas",          tz: "Europe/Brussels",                flag: "🇧🇪" },
+  { id: "ch",      group: "Europa",         name: "Suiza",                 place: "Zúrich",            tz: "Europe/Zurich",                  flag: "🇨🇭" },
+  { id: "pl",      group: "Europa",         name: "Polonia",               place: "Varsovia",          tz: "Europe/Warsaw",                  flag: "🇵🇱" },
+  { id: "gr",      group: "Europa",         name: "Grecia",                place: "Atenas",            tz: "Europe/Athens",                  flag: "🇬🇷" },
+  { id: "tr",      group: "Europa",         name: "Turquía",               place: "Estambul",          tz: "Europe/Istanbul",                flag: "🇹🇷" },
+  { id: "ru",      group: "Europa",         name: "Rusia",                 place: "Moscú",             tz: "Europe/Moscow",                  flag: "🇷🇺" },
+
+  // Norteamérica
+  { id: "us_e",    group: "Norteamérica",   name: "USA Este",              place: "Nueva York",        tz: "America/New_York",               flag: "🇺🇸", worldClock: true },
+  { id: "us_mia",  group: "Norteamérica",   name: "Miami",                 place: "Miami (USA Este)",  tz: "America/New_York",               flag: "🇺🇸" },
+  { id: "us_c",    group: "Norteamérica",   name: "USA Central",           place: "Chicago",           tz: "America/Chicago",                flag: "🇺🇸" },
+  { id: "us_m",    group: "Norteamérica",   name: "USA Montaña",           place: "Denver",            tz: "America/Denver",                 flag: "🇺🇸" },
+  { id: "us_w",    group: "Norteamérica",   name: "USA Oeste",             place: "Los Ángeles",       tz: "America/Los_Angeles",            flag: "🇺🇸", worldClock: true },
+  { id: "ca_e",    group: "Norteamérica",   name: "Canadá Este",           place: "Toronto",           tz: "America/Toronto",                flag: "🇨🇦" },
+  { id: "ca_w",    group: "Norteamérica",   name: "Canadá Oeste",          place: "Vancouver",         tz: "America/Vancouver",              flag: "🇨🇦" },
+  { id: "mx",      group: "Norteamérica",   name: "México",                place: "Ciudad de México",  tz: "America/Mexico_City",            flag: "🇲🇽", worldClock: true, priority: 1 },
+
+  // Centroamérica
+  { id: "gt",      group: "Centroamérica",  name: "Guatemala",             place: "Ciudad de Guatemala", tz: "America/Guatemala",            flag: "🇬🇹", worldClock: true },
+  { id: "sv",      group: "Centroamérica",  name: "El Salvador",           place: "San Salvador",      tz: "America/El_Salvador",            flag: "🇸🇻", worldClock: true },
+  { id: "hn",      group: "Centroamérica",  name: "Honduras",              place: "Tegucigalpa",       tz: "America/Tegucigalpa",            flag: "🇭🇳", worldClock: true },
+  { id: "ni",      group: "Centroamérica",  name: "Nicaragua",             place: "Managua",           tz: "America/Managua",                flag: "🇳🇮", worldClock: true },
+  { id: "cr",      group: "Centroamérica",  name: "Costa Rica",            place: "San José",          tz: "America/Costa_Rica",             flag: "🇨🇷", worldClock: true },
+  { id: "pa",      group: "Centroamérica",  name: "Panamá",                place: "Ciudad de Panamá",  tz: "America/Panama",                 flag: "🇵🇦", worldClock: true },
+  { id: "do",      group: "Caribe",         name: "República Dominicana",  place: "Santo Domingo",     tz: "America/Santo_Domingo",          flag: "🇩🇴", worldClock: true },
+  { id: "pr",      group: "Caribe",         name: "Puerto Rico",           place: "San Juan",          tz: "America/Puerto_Rico",            flag: "🇵🇷", worldClock: true },
+
+  // Sudamérica
+  { id: "co",      group: "Sudamérica",     name: "Colombia",              place: "Bogotá",            tz: "America/Bogota",                 flag: "🇨🇴", worldClock: true, priority: 1 },
+  { id: "ve",      group: "Sudamérica",     name: "Venezuela",             place: "Caracas",           tz: "America/Caracas",                flag: "🇻🇪", worldClock: true },
+  { id: "ec",      group: "Sudamérica",     name: "Ecuador",               place: "Quito",             tz: "America/Guayaquil",              flag: "🇪🇨", worldClock: true },
+  { id: "pe",      group: "Sudamérica",     name: "Perú",                  place: "Lima",              tz: "America/Lima",                   flag: "🇵🇪", worldClock: true },
+  { id: "bo",      group: "Sudamérica",     name: "Bolivia",               place: "La Paz",            tz: "America/La_Paz",                 flag: "🇧🇴", worldClock: true },
+  { id: "br",      group: "Sudamérica",     name: "Brasil",                place: "São Paulo",         tz: "America/Sao_Paulo",              flag: "🇧🇷", worldClock: true },
+  { id: "py",      group: "Sudamérica",     name: "Paraguay",              place: "Asunción",          tz: "America/Asuncion",               flag: "🇵🇾", worldClock: true },
+  { id: "cl",      group: "Sudamérica",     name: "Chile",                 place: "Santiago",          tz: "America/Santiago",               flag: "🇨🇱", worldClock: true },
+  { id: "uy",      group: "Sudamérica",     name: "Uruguay",               place: "Montevideo",        tz: "America/Montevideo",             flag: "🇺🇾", worldClock: true },
+  { id: "ar",      group: "Sudamérica",     name: "Argentina",             place: "Buenos Aires",      tz: "America/Argentina/Buenos_Aires", flag: "🇦🇷", worldClock: true, priority: 1 },
+
+  // África / Oriente Medio
+  { id: "ma",      group: "África / Oriente Medio", name: "Marruecos",     place: "Rabat",             tz: "Africa/Casablanca",              flag: "🇲🇦" },
+  { id: "eg",      group: "África / Oriente Medio", name: "Egipto",        place: "El Cairo",          tz: "Africa/Cairo",                   flag: "🇪🇬" },
+  { id: "za",      group: "África / Oriente Medio", name: "Sudáfrica",     place: "Johannesburgo",     tz: "Africa/Johannesburg",            flag: "🇿🇦" },
+  { id: "ae",      group: "África / Oriente Medio", name: "Emiratos Árabes Unidos", place: "Dubái",    tz: "Asia/Dubai",                     flag: "🇦🇪" },
+  { id: "il",      group: "África / Oriente Medio", name: "Israel",        place: "Tel Aviv",          tz: "Asia/Jerusalem",                 flag: "🇮🇱" },
+
+  // Asia / Oceanía
+  { id: "in",      group: "Asia / Oceanía", name: "India",                 place: "Nueva Delhi",       tz: "Asia/Kolkata",                   flag: "🇮🇳" },
+  { id: "cn",      group: "Asia / Oceanía", name: "China",                 place: "Shanghái",          tz: "Asia/Shanghai",                  flag: "🇨🇳" },
+  { id: "hk",      group: "Asia / Oceanía", name: "Hong Kong",             place: "Hong Kong",         tz: "Asia/Hong_Kong",                 flag: "🇭🇰" },
+  { id: "sg",      group: "Asia / Oceanía", name: "Singapur",              place: "Singapur",          tz: "Asia/Singapore",                 flag: "🇸🇬" },
+  { id: "kr",      group: "Asia / Oceanía", name: "Corea del Sur",         place: "Seúl",              tz: "Asia/Seoul",                     flag: "🇰🇷" },
+  { id: "jp",      group: "Asia / Oceanía", name: "Japón",                 place: "Tokio",             tz: "Asia/Tokyo",                     flag: "🇯🇵" },
+  { id: "au_e",    group: "Asia / Oceanía", name: "Australia Este",        place: "Sídney",            tz: "Australia/Sydney",               flag: "🇦🇺" },
+  { id: "au_w",    group: "Asia / Oceanía", name: "Australia Oeste",       place: "Perth",             tz: "Australia/Perth",                flag: "🇦🇺" },
+  { id: "nz",      group: "Asia / Oceanía", name: "Nueva Zelanda",         place: "Auckland",          tz: "Pacific/Auckland",               flag: "🇳🇿" },
+];
+
+// =========================================================
+// AUTO-DETECCIÓN DE ZONA HORARIA LOCAL
+// =========================================================
+function detectSelfEntry() {
+  let tz = "Europe/Madrid";
+  try {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected) tz = detected;
+  } catch(e) {}
+  // Buscar coincidencia exacta
+  let match = PEOPLE.find(p => p.tz === tz);
+  if (match) return { entry: match, custom: false };
+  // Si no hay coincidencia, crear una entrada "Tú" custom
+  const place = tz.split("/").pop().replace(/_/g, " ");
+  const custom = {
+    id: "_self",
+    group: "Tu zona",
+    name: "Tu zona",
+    place,
+    tz,
+    flag: "🌐",
+    worldClock: true,
+    isSelfCustom: true
+  };
+  PEOPLE.unshift(custom);
+  return { entry: custom, custom: true };
+}
+const { entry: SELF, custom: SELF_CUSTOM } = detectSelfEntry();
+SELF.self = true;
+const SELF_TZ = SELF.tz;
+const SELF_LABEL = SELF.name === SELF.place ? SELF.place : `${SELF.name} (${SELF.place})`;
+
+// Etiquetas en el encabezado
+document.getElementById("selfPlaceLabel").textContent = SELF_LABEL;
+document.getElementById("selfPlaceInline").textContent = SELF_LABEL;
+document.getElementById("selfFlagInline").textContent = SELF.flag;
+
+// =========================================================
+// HELPERS DE FECHA / ZONA HORARIA
+// =========================================================
+function getPartsInTZ(date, tz) {
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit", hour12: false
+  });
+  const parts = {};
+  for (const p of fmt.formatToParts(date)) {
+    if (p.type !== "literal") parts[p.type] = p.value;
+  }
+  if (parts.hour === "24") parts.hour = "00";
+  return parts;
+}
+function getTZOffsetMinutes(date, tz) {
+  const p = getPartsInTZ(date, tz);
+  const asUTC = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return (asUTC - date.getTime()) / 60000;
+}
+function diffHoursVsSelf(date, tz) {
+  return (getTZOffsetMinutes(date, tz) - getTZOffsetMinutes(date, SELF_TZ)) / 60;
+}
+function localToInstant(year, month, day, hour, minute, tz) {
+  let guess = Date.UTC(year, month - 1, day, hour, minute, 0);
+  for (let i = 0; i < 3; i++) {
+    const off = getTZOffsetMinutes(new Date(guess), tz);
+    guess = Date.UTC(year, month - 1, day, hour, minute, 0) - off * 60000;
+  }
+  return new Date(guess);
+}
+function formatTime(date, tz) {
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+  }).format(date);
+}
+function formatDateLong(date, tz) {
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric"
+  }).format(date);
+}
+function formatDateShort(date, tz) {
+  return new Intl.DateTimeFormat("es-ES", {
+    timeZone: tz, weekday: "short", day: "2-digit", month: "short"
+  }).format(date);
+}
+function norm(s) {
+  return (s || "").toString().normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+function formatDelta(h) {
+  if (h === 0) return "0h";
+  const sign = h > 0 ? "+" : "";
+  return `${sign}${Number.isInteger(h) ? h : h.toFixed(1)}h`;
+}
+
+// =========================================================
+// RELOJ MUNDIAL
+// =========================================================
+const clocksEl = document.getElementById("clocks");
+const clocksRestEl = document.getElementById("clocksRest");
+const clockFilterEl = document.getElementById("clockFilter");
+const showMoreClocksBtn = document.getElementById("showMoreClocksBtn");
+
+// Cards conocidas para tick (todas, en ambos contenedores)
+const allClockCards = []; // { person, el }
+
+// Render una card
+function buildCard(p) {
+  const card = document.createElement("div");
+  let cls = "card";
+  if (p.self) cls += " self";
+  else if (p.priority) cls += " priority";
+  card.className = cls;
+  card.dataset.id = p.id;
+  card.dataset.search = norm(`${p.name} ${p.place} ${p.group}`);
+  let badge = "";
+  if (p.self) badge = '<span class="badge self-badge">TÚ</span>';
+  else if (p.priority) badge = '<span class="badge priority-badge">EQUIPO</span>';
+  card.innerHTML = `
+    ${badge}
+    <div class="flag">${p.flag}</div>
+    <div class="name">${p.name}</div>
+    <div class="place">${p.place}</div>
+    <div class="time" data-role="time">--:--:--</div>
+    <div class="date" data-role="date">—</div>
+    <div class="offset" data-role="offset">—</div>
+  `;
+  return card;
+}
+
+// Ordena los países del reloj principal:
+//   1) SELF arriba del todo
+//   2) Priority (MX, CO, AR) por orden de offset descendente
+//   3) Resto worldClock por offset descendente
+function buildWorldClock() {
+  const now = new Date();
+  // Visibles arriba
+  const visible = PEOPLE.filter(p => p.worldClock);
+  // Ocultos (todos los demás)
+  const hidden  = PEOPLE.filter(p => !p.worldClock);
+
+  // Ordenar visibles
+  const withOff = visible.map(p => ({ p, off: getTZOffsetMinutes(now, p.tz) }));
+  withOff.sort((a, b) => {
+    // Self siempre primero
+    if (a.p.self && !b.p.self) return -1;
+    if (b.p.self && !a.p.self) return 1;
+    // Priority justo después
+    if (a.p.priority && !b.p.priority) return -1;
+    if (b.p.priority && !a.p.priority) return 1;
+    // Después, por offset descendente (este → oeste, cercano a SELF primero)
+    return b.off - a.off;
+  });
+
+  clocksEl.innerHTML = "";
+  clocksRestEl.innerHTML = "";
+  allClockCards.length = 0;
+
+  for (const { p } of withOff) {
+    const card = buildCard(p);
+    clocksEl.appendChild(card);
+    allClockCards.push({ person: p, el: card });
+  }
+
+  // Ordenar los ocultos por offset descendente también
+  const withOff2 = hidden.map(p => ({ p, off: getTZOffsetMinutes(now, p.tz) }));
+  withOff2.sort((a, b) => b.off - a.off);
+  for (const { p } of withOff2) {
+    const card = buildCard(p);
+    clocksRestEl.appendChild(card);
+    allClockCards.push({ person: p, el: card });
+  }
+}
+
+function tickClocks() {
+  const now = new Date();
+  for (const { person, el } of allClockCards) {
+    el.querySelector('[data-role="time"]').textContent = formatTime(now, person.tz);
+    el.querySelector('[data-role="date"]').textContent = formatDateShort(now, person.tz);
+    if (person.self) {
+      el.querySelector('[data-role="offset"]').textContent = "Tu hora local";
+    } else {
+      const d = diffHoursVsSelf(now, person.tz);
+      const txt = d === 0 ? "Misma hora que tú" : `${formatDelta(d)} respecto a ti`;
+      el.querySelector('[data-role="offset"]').textContent = txt;
+    }
+  }
+}
+buildWorldClock();
+tickClocks();
+setInterval(tickClocks, 1000);
+
+// Botón "Ver más relojes"
+let clocksExpanded = false;
+showMoreClocksBtn.addEventListener("click", () => {
+  clocksExpanded = !clocksExpanded;
+  clocksRestEl.classList.toggle("open", clocksExpanded);
+  showMoreClocksBtn.textContent = clocksExpanded
+    ? "Ocultar relojes del resto del mundo ▲"
+    : "Ver más relojes del mundo ▼";
+});
+
+// Filtro
+clockFilterEl.addEventListener("input", () => {
+  const q = norm(clockFilterEl.value.trim());
+  for (const { el } of allClockCards) {
+    if (!q || el.dataset.search.includes(q)) el.classList.remove("hidden");
+    else el.classList.add("hidden");
+  }
+  // Si hay filtro activo, abrir el bloque oculto para que vean también los matches de allí
+  if (q && !clocksExpanded) {
+    clocksRestEl.classList.add("open");
+  } else if (!q && !clocksExpanded) {
+    clocksRestEl.classList.remove("open");
+  }
+});
+
+// =========================================================
+// COMBOBOX (CONVERSOR)
+// =========================================================
+const personSearch = document.getElementById("personSearch");
+const personToggle = document.getElementById("personToggle");
+const personList = document.getElementById("personList");
+const personCombo = document.getElementById("personCombo");
+
+let selectedPersonId = null;
+let activeIndex = -1;
+let currentItemRefs = [];
+
+function renderComboList(query = "") {
+  const q = norm(query.trim());
+  personList.innerHTML = "";
+
+  // Excluir SELF de la lista
+  const all = PEOPLE.filter(p => !p.self);
+  const filtered = all.filter(p => {
+    if (!q) return true;
+    return norm(`${p.name} ${p.place} ${p.group}`).includes(q);
+  });
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "combobox-empty";
+    empty.textContent = "Sin coincidencias.";
+    personList.appendChild(empty);
+    activeIndex = -1;
+    return [];
+  }
+
+  // Separar favoritos (worldClock) del resto
+  const favs = filtered.filter(p => p.worldClock);
+  // Orden de favoritos: priority primero (en el orden definido), luego el resto por offset
+  const now = new Date();
+  favs.sort((a, b) => {
+    if (a.priority && !b.priority) return -1;
+    if (b.priority && !a.priority) return 1;
+    return getTZOffsetMinutes(now, b.tz) - getTZOffsetMinutes(now, a.tz);
+  });
+
+  const rest = filtered.filter(p => !p.worldClock);
+  // Orden del resto: por grupo y luego nombre
+  rest.sort((a, b) => {
+    if (a.group !== b.group) return a.group.localeCompare(b.group);
+    return a.name.localeCompare(b.name);
+  });
+
+  const itemsRefs = [];
+
+  function addGroupHeader(text, klass = "") {
+    const g = document.createElement("div");
+    g.className = "combobox-group" + (klass ? " " + klass : "");
+    g.textContent = text;
+    personList.appendChild(g);
+  }
+
+  function addItem(p, isFav) {
+    const it = document.createElement("div");
+    it.className = "combobox-item";
+    it.dataset.id = p.id;
+    it.innerHTML = `
+      <span class="it-flag">${p.flag}</span>
+      <span class="it-name">${p.name}</span>
+      ${isFav ? '<span class="it-star">★</span>' : ''}
+      <span class="it-place">${p.place}</span>
+    `;
+    it.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      selectPerson(p.id);
+      closeList();
+    });
+    it.addEventListener("mouseenter", () => {
+      activeIndex = itemsRefs.length - 1 + 1; // se actualizará al recorrer
+    });
+    personList.appendChild(it);
+    itemsRefs.push(it);
+    // hover real
+    it.addEventListener("mouseenter", () => {
+      const idx = itemsRefs.indexOf(it);
+      if (idx >= 0) {
+        activeIndex = idx;
+        updateActiveStyles();
+      }
+    });
+  }
+
+  // Render favoritos
+  if (favs.length > 0) {
+    addGroupHeader("★  Favoritos (en reloj mundial)", "favs");
+    for (const p of favs) addItem(p, true);
+  }
+
+  // Render resto agrupado por región
+  let lastGroup = null;
+  for (const p of rest) {
+    if (p.group !== lastGroup) {
+      lastGroup = p.group;
+      addGroupHeader(p.group);
+    }
+    addItem(p, false);
+  }
+
+  activeIndex = itemsRefs.length > 0 ? 0 : -1;
+  currentItemRefs = itemsRefs;
+  updateActiveStyles();
+  return itemsRefs;
+}
+
+function updateActiveStyles() {
+  currentItemRefs.forEach((el, i) => {
+    el.classList.toggle("active", i === activeIndex);
+  });
+  if (activeIndex >= 0 && currentItemRefs[activeIndex]) {
+    currentItemRefs[activeIndex].scrollIntoView({ block: "nearest" });
+  }
+}
+
+function openList(query = "") {
+  currentItemRefs = renderComboList(query);
+  personList.classList.add("open");
+}
+function closeList() {
+  personList.classList.remove("open");
+}
+function selectPerson(id) {
+  const p = PEOPLE.find(x => x.id === id);
+  if (!p) return;
+  selectedPersonId = id;
+  personSearch.value = `${p.flag}  ${p.name} (${p.place})`;
+  update();
+}
+
+personSearch.addEventListener("focus", () => {
+  personSearch.select();
+  openList("");
+});
+personSearch.addEventListener("input", () => {
+  openList(personSearch.value);
+});
+personSearch.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (!personList.classList.contains("open")) openList(personSearch.value);
+    if (currentItemRefs.length) {
+      activeIndex = (activeIndex + 1) % currentItemRefs.length;
+      updateActiveStyles();
+    }
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!personList.classList.contains("open")) openList(personSearch.value);
+    if (currentItemRefs.length) {
+      activeIndex = (activeIndex - 1 + currentItemRefs.length) % currentItemRefs.length;
+      updateActiveStyles();
+    }
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (activeIndex >= 0 && currentItemRefs[activeIndex]) {
+      const id = currentItemRefs[activeIndex].dataset.id;
+      selectPerson(id);
+      closeList();
+      personSearch.blur();
+    }
+  } else if (e.key === "Escape") {
+    closeList();
+    personSearch.blur();
+  }
+});
+personToggle.addEventListener("mousedown", (e) => {
+  e.preventDefault();
+  if (personList.classList.contains("open")) closeList();
+  else { personSearch.focus(); openList(""); }
+});
+document.addEventListener("click", (e) => {
+  if (!personCombo.contains(e.target)) closeList();
+});
+
+// =========================================================
+// CONVERSOR
+// =========================================================
+const dateIn = document.getElementById("date");
+const hourSelect = document.getElementById("hourSelect");
+const minuteSelect = document.getElementById("minuteSelect");
+
+// Poblar selectores: horas 00-23, minutos en pasos de 15
+(function populateTimeSelects() {
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement("option");
+    const hh = String(h).padStart(2, "0");
+    opt.value = hh;
+    opt.textContent = hh;
+    hourSelect.appendChild(opt);
+  }
+  for (const m of [0, 15, 30, 45]) {
+    const opt = document.createElement("option");
+    const mm = String(m).padStart(2, "0");
+    opt.value = mm;
+    opt.textContent = mm;
+    minuteSelect.appendChild(opt);
+  }
+})();
+
+// Atajos rápidos (botones)
+document.querySelectorAll(".tp-quick-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const [h, m] = btn.dataset.time.split(":");
+    hourSelect.value = h;
+    minuteSelect.value = m;
+    update();
+  });
+});
+
+function getSelectedTime() {
+  return `${hourSelect.value}:${minuteSelect.value}`;
+}
+function setSelectedTime(hh, mm) {
+  // Redondear minutos al múltiplo de 15 más cercano
+  const total = +hh * 60 + +mm;
+  const rounded = Math.round(total / 15) * 15;
+  const h = String(Math.floor(rounded / 60) % 24).padStart(2, "0");
+  const m = String(rounded % 60).padStart(2, "0");
+  hourSelect.value = h;
+  minuteSelect.value = m;
+}
+const spainTimeEl = document.getElementById("spainTime");
+const spainDateEl = document.getElementById("spainDate");
+const spainDeltaEl = document.getElementById("spainDelta");
+const othersFeaturedEl = document.getElementById("othersFeatured");
+const othersRestEl = document.getElementById("othersRest");
+const showMoreOthersBtn = document.getElementById("showMoreOthersBtn");
+const showAllChk = document.getElementById("showAll");
+
+let restExpanded = false;
+showMoreOthersBtn.addEventListener("click", () => {
+  restExpanded = !restExpanded;
+  othersRestEl.classList.toggle("open", restExpanded);
+  const count = othersRestEl.querySelectorAll(".others-item").length;
+  showMoreOthersBtn.innerHTML = restExpanded
+    ? "Mostrar menos ▲"
+    : `Mostrar más países (${count}) ▼`;
+});
+
+function makeOtherItem(p, instant) {
+  const item = document.createElement("div");
+  item.className = "others-item";
+  item.innerHTML = `
+    <div class="nm">${p.flag} ${p.name} · ${p.place}</div>
+    <div class="tm">${formatTime(instant, p.tz).slice(0, 5)}</div>
+    <div class="dt">${formatDateShort(instant, p.tz)}</div>
+  `;
+  return item;
+}
+
+function update() {
+  const person = PEOPLE.find(p => p.id === selectedPersonId);
+  if (!person || !dateIn.value || !hourSelect.value || !minuteSelect.value) {
+    spainTimeEl.textContent = "—";
+    spainDateEl.textContent = "Selecciona un país y la hora propuesta";
+    spainDeltaEl.style.display = "none";
+    othersFeaturedEl.innerHTML = "";
+    othersRestEl.innerHTML = "";
+    showMoreOthersBtn.style.display = "none";
+    return;
+  }
+
+  const [y, m, d] = dateIn.value.split("-").map(Number);
+  const [hh, mm] = getSelectedTime().split(":").map(Number);
+  const instant = localToInstant(y, m, d, hh, mm, person.tz);
+
+  spainTimeEl.textContent = formatTime(instant, SELF_TZ).slice(0, 5);
+  spainDateEl.textContent = formatDateLong(instant, SELF_TZ);
+
+  const delta = diffHoursVsSelf(instant, person.tz);
+  spainDeltaEl.style.display = "inline-block";
+  if (delta === 0) {
+    spainDeltaEl.textContent = `Misma hora que en ${person.place}`;
+  } else {
+    spainDeltaEl.textContent = `${person.place} va ${formatDelta(delta)} respecto a ti`;
+  }
+
+  othersFeaturedEl.innerHTML = "";
+  othersRestEl.innerHTML = "";
+  showMoreOthersBtn.style.display = "none";
+
+  if (showAllChk.checked) {
+    const candidates = PEOPLE
+      .filter(p => p.id !== person.id && !p.self)
+      .map(p => ({ ...p, _off: getTZOffsetMinutes(instant, p.tz) }));
+    candidates.sort((a, b) => b._off - a._off);
+
+    // Featured = SOLO países del equipo Trainingym (Argentina, Colombia, México)
+    const featured = candidates.filter(p => p.priority);
+    const rest = candidates.filter(p => !p.priority);
+
+    for (const p of featured) othersFeaturedEl.appendChild(makeOtherItem(p, instant));
+    for (const p of rest) othersRestEl.appendChild(makeOtherItem(p, instant));
+
+    if (rest.length > 0) {
+      showMoreOthersBtn.style.display = "block";
+      showMoreOthersBtn.innerHTML = restExpanded
+        ? "Mostrar menos ▲"
+        : `Mostrar más países (${rest.length}) ▼`;
+      othersRestEl.classList.toggle("open", restExpanded);
+    }
+  }
+
+  // Highlight en reloj mundial
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("highlight"));
+  const target = document.querySelector(`.card[data-id="${person.id}"]`);
+  if (target) target.classList.add("highlight");
+}
+
+dateIn.addEventListener("input", update);
+hourSelect.addEventListener("change", update);
+minuteSelect.addEventListener("change", update);
+showAllChk.addEventListener("change", update);
+
+// =========================================================
+// INICIALIZACIÓN
+// =========================================================
+// Seleccionar un país por defecto: México (primer país prioritario)
+selectPerson("mx");
+
+// Inicializar fecha/hora con "ahora mismo" (redondeado a 15 min)
+(function initDateTime() {
+  const person = PEOPLE.find(p => p.id === selectedPersonId);
+  if (!person) return;
+  const now = new Date();
+  const parts = getPartsInTZ(now, person.tz);
+  dateIn.value = `${parts.year}-${parts.month}-${parts.day}`;
+  setSelectedTime(parts.hour, parts.minute);
+  update();
+})();
+</script>
+</body>
+</html>
